@@ -1,0 +1,26 @@
+{
+  "name": "DUT TOEIC 4 Kỹ Năng",
+  "short_name": "DUT TOEIC",
+  "description": "Ứng dụng tự luyện TOEIC đủ 4 kỹ năng bám chuẩn đầu ra ĐH Bách khoa Đà Nẵng, học Offline và có Gia sư AI Gemini khi Online.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0B4F8A",
+  "background_color": "#F6F7F9",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

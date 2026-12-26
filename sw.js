@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dut-toeic-v2';
+const CACHE_NAME = 'dut-toeic-v3';
 
 const PRECACHE_ASSETS = [
   './',
@@ -20,6 +20,8 @@ const PRECACHE_ASSETS = [
   './js/data/speaking.js',
   './js/data/writing.js',
   './js/data/vocabulary.js',
+  './js/data/roadmap.js',
+  './js/ui/roadmap.js',
   './js/ui/dashboard.js',
   './js/ui/practice.js',
   './js/ui/vocabulary.js',

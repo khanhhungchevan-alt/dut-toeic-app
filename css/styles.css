@@ -1269,3 +1269,65 @@ html, body {
   border-radius: 5px;
   border: 1px solid var(--line-default);
 }
+
+/* 12-Week Roadmap */
+.roadmap-spotlight {
+  border-color: var(--dut-navy-border);
+  background: linear-gradient(180deg, var(--dut-navy-soft) 0%, var(--surface-card) 58%);
+}
+
+.roadmap-day {
+  padding: 12px;
+  border: 1px solid var(--line-default);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+}
+
+.roadmap-day.is-current {
+  border-color: var(--dut-navy);
+  background: var(--dut-navy-soft);
+}
+
+.roadmap-day.is-done {
+  background: var(--state-ok-soft);
+  border-color: rgba(21, 128, 61, 0.28);
+}
+
+.roadmap-check-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  background: var(--surface-card);
+  color: var(--ink-secondary);
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.roadmap-check-btn:hover {
+  border-color: var(--dut-navy);
+  color: var(--dut-navy);
+}
+
+.roadmap-check-btn.is-done {
+  background: var(--state-ok);
+  border-color: var(--state-ok);
+  color: #FFFFFF;
+}
+
+.roadmap-task-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+

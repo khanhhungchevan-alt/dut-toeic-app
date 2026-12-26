@@ -5,6 +5,7 @@
 - **Hệ Chất lượng cao – CLC (B2):** Nghe + Đọc ≥ **600**, Nói ≥ **160**, Viết ≥ **150**.
 
 ## Tính năng chính
+- **Lộ trình 12 tuần cho người mất gốc (60 buổi tích chọn):** Tự động chỉ rõ bài hôm nay, chia 4 giai đoạn nhẹ nhàng (nghe `0.8x` → `1.0x` → Nói/Viết theo khung → Về đích) kèm nút mở thẳng vào đúng bài học, lưu tiến độ Offline.
 - **Học Offline 100% (không cần Internet):**
   - 22 câu **Listening (Part 1–4)** đọc bằng giọng tiếng Anh trên thiết bị, chỉnh tốc độ (`0.8x`/`1.0x`/`1.15x`), tranh SVG nội tuyến, transcript song ngữ & lưu ý bẫy.
   - 28 câu **Reading (Part 5–7)** có giải thích chi tiết ngữ pháp và tô vàng câu bằng chứng (evidence highlight).

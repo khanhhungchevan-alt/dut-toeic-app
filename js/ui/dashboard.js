@@ -1,7 +1,30 @@
 import { getActiveTarget, evaluateDutReadiness, formatCountdown } from '../core/scoring.js';
+import { getRoadmapSummary } from '../data/roadmap.js';
+import { renderRoadmapView } from './roadmap.js';
 
 export function renderDashboardView(ctx) {
-  const { state, scores, queueItems, esc } = ctx;
+  const { state, scores, queueItems, ui, esc } = ctx;
+  const homeTab = ui.homeTab || 'overview';
+  const roadmapSummary = getRoadmapSummary(state.progress.roadmapDone || {});
+
+  const switcherHtml = `
+    <div class="seg-scroll">
+      <div class="seg-bar" role="tablist" aria-label="Tổng quan và Lộ trình 12 tuần">
+        <button type="button" class="seg-btn ${homeTab === 'overview' ? 'is-active' : ''}" data-action="home-tab" data-tab="overview">Tổng quan</button>
+        <button type="button" class="seg-btn ${homeTab === 'roadmap' ? 'is-active' : ''}" data-action="home-tab" data-tab="roadmap">Lộ trình 12 tuần (${roadmapSummary.completedDays}/${roadmapSummary.totalDays})</button>
+      </div>
+    </div>
+  `;
+
+  if (homeTab === 'roadmap') {
+    return `
+      <div class="stack-lg">
+        ${switcherHtml}
+        ${renderRoadmapView(ctx)}
+      </div>
+    `;
+  }
+
   const target = getActiveTarget(state.profile);
   const readiness = evaluateDutReadiness(scores, target);
   const countdown = formatCountdown(state.profile.examDate);
@@ -10,6 +33,7 @@ export function renderDashboardView(ctx) {
   const dailyDone = state.progress.dailyDone || {};
   const masteredCount = Object.values(state.progress.srs || {}).filter((c) => c.status === 'mastered').length;
   const lrAnswered = Object.keys(state.progress.lrAnswers || {}).length;
+  const nextDay = roadmapSummary.currentDay;
 
   const missions = [
     {
@@ -42,6 +66,8 @@ export function renderDashboardView(ctx) {
 
   return `
     <div class="stack-lg">
+      ${switcherHtml}
+
       <section class="card-hero" aria-label="Tiến độ chuẩn đầu ra ĐH Bách khoa Đà Nẵng">
         <div class="row-between" style="flex-wrap:wrap;gap:12px;">
           <div class="stack-sm" style="gap:3px;">
@@ -105,6 +131,29 @@ export function renderDashboardView(ctx) {
           <button type="button" class="btn btn-hero btn-sm" data-action="nav" data-view="practice" data-sub="minitest">
             Làm Mini-Test ngay
           </button>
+        </div>
+      </section>
+
+      <section class="card roadmap-spotlight stack" aria-label="Bài tiếp theo trong lộ trình mất gốc">
+        <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+          <div class="row-wrap">
+            <span class="tag tag-navy">Lộ trình mất gốc • Tuần ${nextDay.week}</span>
+            <span class="tag tag-speak">~${nextDay.minutes} phút</span>
+          </div>
+          <span class="text-xs fw-700 text-muted tabular">${roadmapSummary.completedDays}/${roadmapSummary.totalDays} ngày (${roadmapSummary.pct}%)</span>
+        </div>
+        <div>
+          <h2>${roadmapSummary.allCompleted ? 'Đã hoàn thành cả 60 buổi!' : `Bài tiếp theo: Ngày ${nextDay.dayNumber} — ${esc(nextDay.title)}`}</h2>
+          <p class="text-xs text-sec mt-1">${esc(nextDay.tasks[0] || '')}</p>
+        </div>
+        <div class="progress-track" style="height:6px;">
+          <div class="progress-fill ${roadmapSummary.allCompleted ? 'is-ok' : ''}" style="width:${roadmapSummary.pct}%"></div>
+        </div>
+        <div class="row-wrap">
+          <button type="button" class="btn btn-primary btn-sm" data-action="home-tab" data-tab="roadmap">
+            ${roadmapSummary.allCompleted ? 'Xem lại lộ trình' : `Bắt đầu Ngày ${nextDay.dayNumber}`}
+          </button>
+          <button type="button" class="btn btn-sm" data-action="home-tab" data-tab="roadmap">Xem cả 12 tuần</button>
         </div>
       </section>
 

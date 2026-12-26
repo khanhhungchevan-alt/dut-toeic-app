@@ -26,6 +26,7 @@ import { READING_QUESTIONS } from '../js/data/reading.js';
 import { SPEAKING_PROMPTS } from '../js/data/speaking.js';
 import { WRITING_PROMPTS } from '../js/data/writing.js';
 import { VOCAB_CARDS, GRAMMAR_GUIDES } from '../js/data/vocabulary.js';
+import { ROADMAP_PHASES, ROADMAP_DAYS, getRoadmapSummary } from '../js/data/roadmap.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 
@@ -220,3 +221,47 @@ test('PWA manifest, PNG icons, sw.js precache list, and JS syntax', () => {
     execFileSync(process.execPath, ['--check', f]);
   }
 });
+
+test('12-week roadmap integrity and progression summary', () => {
+  assert.equal(ROADMAP_PHASES.length, 4);
+  assert.equal(ROADMAP_DAYS.length, 60);
+
+  const validViews = new Set(['dashboard', 'practice', 'vocab', 'tutor', 'settings']);
+  const seenIds = new Set();
+  for (let i = 0; i < ROADMAP_DAYS.length; i++) {
+    const d = ROADMAP_DAYS[i];
+    const expectedId = `d${String(i + 1).padStart(2, '0')}`;
+    assert.equal(d.id, expectedId);
+    assert.equal(d.dayNumber, i + 1);
+    assert.ok(!seenIds.has(d.id));
+    seenIds.add(d.id);
+    assert.ok(d.week >= 1 && d.week <= 12);
+    assert.ok(d.minutes >= 10 && d.minutes <= 45);
+    assert.ok(Array.isArray(d.tasks) && d.tasks.length >= 2);
+    assert.ok(Array.isArray(d.actions) && d.actions.length >= 1);
+    for (const a of d.actions) {
+      assert.ok(validViews.has(a.view), `Invalid roadmap action view ${a.view} on ${d.id}`);
+    }
+  }
+
+  for (let w = 1; w <= 12; w++) {
+    assert.equal(ROADMAP_DAYS.filter((d) => d.week === w).length, 5, `Week ${w} must have 5 days`);
+  }
+
+  const s0 = getRoadmapSummary({});
+  assert.equal(s0.completedDays, 0);
+  assert.equal(s0.pct, 0);
+  assert.equal(s0.currentDay.id, 'd01');
+  assert.equal(s0.allCompleted, false);
+
+  const s1 = getRoadmapSummary({ d01: 12345 });
+  assert.equal(s1.completedDays, 1);
+  assert.equal(s1.currentDay.id, 'd02');
+
+  const allDone = Object.fromEntries(ROADMAP_DAYS.map((d) => [d.id, 1]));
+  const sAll = getRoadmapSummary(allDone);
+  assert.equal(sAll.completedDays, 60);
+  assert.equal(sAll.pct, 100);
+  assert.equal(sAll.allCompleted, true);
+});
+

@@ -33,7 +33,8 @@ export function createDefaultState() {
       miniTestHistory: [],
       speakingScores: {},
       writingScores: {},
-      srs: {}
+      srs: {},
+      roadmapDone: {}
     },
     chatHistory: []
   };
@@ -59,7 +60,8 @@ function mergeState(parsed) {
       miniTestHistory: Array.isArray(rawProgress.miniTestHistory) ? rawProgress.miniTestHistory : [],
       speakingScores: rawProgress.speakingScores && typeof rawProgress.speakingScores === 'object' ? rawProgress.speakingScores : {},
       writingScores: rawProgress.writingScores && typeof rawProgress.writingScores === 'object' ? rawProgress.writingScores : {},
-      srs: rawProgress.srs && typeof rawProgress.srs === 'object' ? rawProgress.srs : {}
+      srs: rawProgress.srs && typeof rawProgress.srs === 'object' ? rawProgress.srs : {},
+      roadmapDone: rawProgress.roadmapDone && typeof rawProgress.roadmapDone === 'object' ? rawProgress.roadmapDone : {}
     },
     chatHistory: Array.isArray(parsed.chatHistory) ? parsed.chatHistory.slice(-40) : []
   };

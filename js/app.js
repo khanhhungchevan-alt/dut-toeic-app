@@ -3,6 +3,7 @@ import { READING_QUESTIONS } from './data/reading.js';
 import { SPEAKING_PROMPTS } from './data/speaking.js';
 import { WRITING_PROMPTS } from './data/writing.js';
 import { VOCAB_CARDS } from './data/vocabulary.js';
+import { ROADMAP_DAYS, getRoadmapSummary } from './data/roadmap.js';
 import {
   getActiveTarget,
   estimateSectionScore,
@@ -43,6 +44,7 @@ const ALL_LR = [...LISTENING_QUESTIONS, ...READING_QUESTIONS];
 const LR_BY_ID = Object.fromEntries(ALL_LR.map((q) => [q.id, q]));
 const SPEAK_BY_ID = Object.fromEntries(SPEAKING_PROMPTS.map((p) => [p.id, p]));
 const WRITE_BY_ID = Object.fromEntries(WRITING_PROMPTS.map((p) => [p.id, p]));
+const ROADMAP_BY_ID = Object.fromEntries(ROADMAP_DAYS.map((d) => [d.id, d]));
 
 const NAV_ITEMS = [
   {
@@ -91,6 +93,8 @@ const recorder = new VoiceRecorder();
 
 const uiState = {
   view: 'dashboard',
+  homeTab: 'overview',
+  roadmapPhase: '',
   practiceTab: 'listening',
   listenPart: 'all',
   listenIndex: 0,
@@ -533,6 +537,98 @@ function handleAction(action, el) {
       renderApp();
       window.scrollTo({ top: 0, behavior: 'instant' });
       break;
+
+    case 'home-tab':
+      uiState.homeTab = el.dataset.tab === 'roadmap' ? 'roadmap' : 'overview';
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      break;
+
+    case 'roadmap-phase':
+      uiState.roadmapPhase = el.dataset.phase || '';
+      renderApp();
+      break;
+
+    case 'roadmap-toggle': {
+      const id = el.dataset.id;
+      const day = ROADMAP_BY_ID[id];
+      if (!day) break;
+      if (!appState.progress.roadmapDone || typeof appState.progress.roadmapDone !== 'object') {
+        appState.progress.roadmapDone = {};
+      }
+      if (appState.progress.roadmapDone[id]) {
+        delete appState.progress.roadmapDone[id];
+        saveState(appState);
+        showToast(`Đã bỏ đánh dấu Ngày ${day.dayNumber}.`, 'info');
+      } else {
+        appState.progress.roadmapDone[id] = Date.now();
+        touchStudyStreak(appState);
+        const summary = getRoadmapSummary(appState.progress.roadmapDone);
+        uiState.roadmapPhase = summary.currentPhaseId;
+        showToast(
+          summary.allCompleted
+            ? 'Xuất sắc! Bạn đã hoàn thành trọn vẹn lộ trình 12 tuần!'
+            : `Tuyệt vời! Đã xong Ngày ${day.dayNumber} — sẵn sàng sang Ngày ${summary.currentDay.dayNumber}.`,
+          'ok'
+        );
+      }
+      renderApp();
+      break;
+    }
+
+    case 'roadmap-launch': {
+      stopSpeaking();
+      const targetView = el.dataset.view || 'dashboard';
+      uiState.view = targetView;
+      if (targetView === 'dashboard') {
+        uiState.homeTab = 'overview';
+      } else if (targetView === 'practice') {
+        const sub = el.dataset.sub || 'listening';
+        uiState.practiceTab = sub;
+        if (sub === 'listening') {
+          if (el.dataset.part) uiState.listenPart = el.dataset.part;
+          if (el.dataset.rate) uiState.listenRate = Number(el.dataset.rate) || 1.0;
+          uiState.listenIndex = 0;
+          uiState.showListenText = false;
+        } else if (sub === 'reading') {
+          if (el.dataset.part) uiState.readPart = el.dataset.part;
+          uiState.readIndex = 0;
+        } else if (sub === 'speaking') {
+          if (el.dataset.part) uiState.speakPart = el.dataset.part;
+          uiState.speakIndex = 0;
+        } else if (sub === 'writing') {
+          if (el.dataset.part) uiState.writePart = el.dataset.part;
+          uiState.writeIndex = 0;
+        }
+      } else if (targetView === 'vocab') {
+        if (el.dataset.vocabTab) uiState.vocabTab = el.dataset.vocabTab;
+        if (el.dataset.theme) {
+          uiState.vocabTheme = el.dataset.theme;
+          uiState.vocabIndex = 0;
+          uiState.vocabFlipped = false;
+        }
+      }
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      break;
+    }
+
+    case 'roadmap-ask-ai': {
+      const day = ROADMAP_BY_ID[el.dataset.id];
+      if (!day) break;
+      const promptMsg = `Tôi đang mất gốc và học Ngày ${day.dayNumber} (Tuần ${day.week}): "${day.title}". Nội dung: ${day.tasks.join(' ')} Hãy giải thích dễ hiểu từng bước và cho 2 ví dụ ngắn để tôi làm bài hôm nay.`;
+      uiState.view = 'tutor';
+      uiState.chatDraft = promptMsg;
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      const apiKey = (appState.profile.apiKey || '').trim();
+      if (isAppOnline() && apiKey) {
+        sendChatMessage(promptMsg);
+      } else {
+        showToast('Đã soạn sẵn câu hỏi cho Ngày ' + day.dayNumber + ' — bật Online & API Key để gửi.', 'info');
+      }
+      break;
+    }
 
     case 'set-track':
     case 'apply-preset': {

@@ -18,6 +18,8 @@ const MODULE_ORDER = [
   'js/data/speaking.js',
   'js/data/writing.js',
   'js/data/vocabulary.js',
+  'js/data/roadmap.js',
+  'js/ui/roadmap.js',
   'js/ui/dashboard.js',
   'js/ui/vocabulary.js',
   'js/ui/tutor.js',
@@ -61,6 +63,7 @@ function build() {
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DUT TOEIC" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B4F8A'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='22' fill='%23fff'%3EDUT%3C/text%3E%3C/svg%3E" />
   <style>
 ${css}
   </style>
